@@ -1,0 +1,8 @@
+faster-whisper
+huggingface_hub<0.25.0
+numpy<2.0.0
+pyannote.audio==3.1.1
+torch
+torchaudio==2.0.2
+pika
+python-dotenv

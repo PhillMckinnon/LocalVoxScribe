@@ -1,0 +1,5 @@
+aiogram>=3.27.0
+pika
+python-dotenv
+pydantic
+aio_pika

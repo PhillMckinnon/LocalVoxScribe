@@ -1,0 +1,7 @@
+langchain
+langchain-community
+langchain-ollama
+langchain-core
+requests
+pika
+httpx>=0.27.0

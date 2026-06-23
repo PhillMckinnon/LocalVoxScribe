@@ -1,0 +1,4 @@
+pika
+python-dotenv
+pydub                   # Audio manipulation (extracting/converting)
+# Note: ffmpeg is installed via 'apt-get install ffmpeg' in the Dockerfile

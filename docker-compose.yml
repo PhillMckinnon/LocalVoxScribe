@@ -1,0 +1,94 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS=-rabbit vm_memory_high_watermark 0.95
+    # Give rabbitmq high priority so its internal clock doesn't desync when under load
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+
+  ollama:
+    build: ./services/ollama
+    container_name: ollama
+    volumes:
+      - ./storage/model_cache/ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+    deploy:
+      resources:
+        limits:
+          memory: 6G  # Adjust based on your total RAM
+
+  telegram-bot:
+    build: ./services/telegram-bot
+    container_name: telegram-bot
+    env_file: .env
+    volumes:
+      - ./storage:/app/storage
+      - ./shared:/app/shared
+    depends_on:
+      - rabbitmq
+
+  desktop-ui:
+    build:
+      context: ./services/desktop-ui
+      network: host
+    container_name: desktop-ui
+    env_file: .env
+    environment:
+    - DISPLAY=:0.0
+    - RABBITMQ_HOST=127.0.0.1
+    - QT_X11_NO_MITSHM=11
+    volumes:
+      - /storage/my_media_files:/app/uploads
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ~/.Xauthority:/root/.Xauthority:rw
+      - ./storage:/app/storage
+      - ./shared:/app/shared
+    network_mode: host
+    depends_on:
+      - rabbitmq
+
+  media-processor:
+    build: ./services/media-processor
+    container_name: media-processor
+    env_file: .env
+    volumes:
+      - ./storage:/app/storage
+      - ./shared:/app/shared
+    depends_on:
+      - rabbitmq
+
+  speech-to-text:
+    build: ./services/speech-to-text
+    container_name: speech-to-text
+    env_file: .env
+    environment:
+      - HF_TOKEN=${HUGGINGFACE_TOKEN}
+      - HF_HOME=/root/.cache/huggingface
+    volumes:
+    - ./storage:/app/storage
+    - ./shared:/app/shared
+    - ./storage/model_cache/huggingface:/root/.cache/huggingface
+    - ./storage/model_cache/torch:/root/.cache/torch
+    depends_on:
+      - rabbitmq
+
+  summarizer:
+    build: ./services/summarizer
+    container_name: summarizer
+    env_file: .env
+    volumes:
+      - ./storage:/app/storage
+      - ./shared:/app/shared
+    depends_on:
+      - rabbitmq
+      - ollama

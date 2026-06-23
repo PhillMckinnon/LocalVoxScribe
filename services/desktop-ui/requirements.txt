@@ -1,0 +1,4 @@
+customtkinter           # Modern UI library
+Pillow                  # Image processing (icons, thumbnails, visualizations)
+pika                    # RabbitMQ client
+python-dotenv
